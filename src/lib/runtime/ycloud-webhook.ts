@@ -72,6 +72,27 @@ export interface InboundMessage {
   wamid: string;
   sentAt: string | null;
   media: { kind: string; link?: string; mimeType?: string; caption?: string } | null;
+  /** Clic de un anuncio Click-to-WhatsApp (solo en el primer mensaje tras el clic). */
+  referral: AdReferral | null;
+}
+
+export interface AdReferral {
+  ctwaClid: string | null;
+  sourceId: string | null;
+  sourceUrl: string | null;
+  sourceType: string | null;
+}
+
+/** YCloud anida el referral de Meta en `whatsappInboundMessage.referral` (snake_case). */
+export function parseReferral(v: unknown): AdReferral | null {
+  if (!isObj(v)) return null;
+  const r: AdReferral = {
+    ctwaClid: str(v.ctwa_clid) ?? str(v.ctwaClid),
+    sourceId: str(v.source_id) ?? str(v.sourceId),
+    sourceUrl: str(v.source_url) ?? str(v.sourceUrl),
+    sourceType: str(v.source_type) ?? str(v.sourceType),
+  };
+  return r.ctwaClid || r.sourceId || r.sourceUrl ? r : null;
 }
 
 type Obj = Record<string, unknown>;
@@ -136,6 +157,7 @@ export function parseYCloudWebhook(payload: unknown): ParsedWebhook {
         wamid,
         sentAt: str(m.sendTime) ?? str(payload.createTime),
         media,
+        referral: parseReferral(m.referral),
       },
     };
   }

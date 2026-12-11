@@ -12,6 +12,7 @@ import { RealtimeRefresher } from "./_components/realtime-refresher";
 import { Composer } from "./_components/composer";
 import { AiToggle } from "./_components/ai-toggle";
 import { LocalTime, MarkRead, RetryButton, ScrollToEnd } from "./_components/thread-client";
+import { FunnelPanel } from "./_components/funnel-panel";
 
 const OPERATOR_ROLES = ["admin", "manager", "agent"];
 
@@ -144,6 +145,17 @@ async function ThreadPane({
         </div>
         {canOperate ? <AiToggle key={`${c.id}:${c.aiEnabled}`} conversationId={c.id} enabled={c.aiEnabled} /> : null}
       </header>
+      {thread.funnel ? (
+        <FunnelPanel
+          key={`${c.id}:${thread.funnel.stage}:${thread.funnel.conversions.length}`}
+          conversationId={c.id}
+          stage={thread.funnel.stage}
+          fromAd={thread.funnel.fromAd}
+          dealValue={thread.funnel.dealValue}
+          conversions={thread.funnel.conversions}
+          canOperate={canOperate}
+        />
+      ) : null}
       <div className="thread-body">
         {thread.messages.length === 0 ? (
           <p className="muted thread-empty">Sin mensajes todavía</p>
@@ -229,6 +241,9 @@ async function Inbox({ searchParams }: { searchParams: Promise<Record<string, st
               ⇄
             </a>
           ) : null}
+          <Link className="btn-icon" href="/pipeline" aria-label="Embudo de ventas" title="Embudo de ventas">
+            ▤
+          </Link>
           <ThemeToggle />
           <form action={signOut}>
             <button type="submit" className="btn-icon" aria-label="Cerrar sesión" title="Cerrar sesión">

@@ -1,7 +1,14 @@
 import { ThemeToggle } from "@/components/theme-toggle";
+import Link from "next/link";
+import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 
-export default function LoginPage() {
+async function PasswordChanged({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+  const { passwordChanged } = await searchParams;
+  return passwordChanged === "1" && <p role="status">Contraseña actualizada. Ya puedes iniciar sesión.</p>;
+}
+
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="screen-center">
       <div className="card" style={{ width: "100%", maxWidth: 380, padding: 32 }}>
@@ -30,7 +37,11 @@ export default function LoginPage() {
           Entra a tu espacio de trabajo.
         </p>
 
+        <Suspense><PasswordChanged searchParams={searchParams} /></Suspense>
         <LoginForm />
+        <p style={{ margin: "16px 0 0" }}>
+          <Link href="/login/recuperar">¿Olvidaste tu contraseña?</Link>
+        </p>
       </div>
     </div>
   );
